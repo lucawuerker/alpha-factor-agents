@@ -1,0 +1,34 @@
+# Python
+__pycache__/
+*.pyc
+.coverage
+htmlcov/
+venv/
+.venv/
+
+# Secrets & per-user config
+.env
+quant.config.yaml
+
+# macOS
+.DS_Store
+
+# Runtime outputs
+data/market/
+data/vendor/
+data/workspaces/*
+!data/workspaces/fmp_archive_equity_nasdaq100pit/
+data/workspaces/fmp_archive_equity_nasdaq100pit/*
+!data/workspaces/fmp_archive_equity_nasdaq100pit/preruns/
+data/workspaces/fmp_archive_equity_nasdaq100pit/preruns/*
+!data/workspaces/fmp_archive_equity_nasdaq100pit/preruns/L4_terra_s0/
+data/comparisons/
+data/papers/fulltext_cache/
+data/lobster_raw/
+ticker_data/
+*.log
+
+# The researcher emits factor modules here at runtime; only the package
+# marker is tracked.
+quant_fund_agent/factors/researcher/*
+!quant_fund_agent/factors/researcher/__init__.py

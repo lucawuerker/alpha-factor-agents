@@ -1,0 +1,126 @@
+# Final thesis run matrix — see docs/research-evolution/FINAL_RUN_PLAN.md.
+# Ablation ladder L0-L7 on the workhorse (Claude Opus 5 via Bedrock) + model sweep
+# at the full configuration (L5), 2 seeds each. Driven by run_ablation_matrix.py.
+#
+# NOTE launch order: knowledge graph must be built first (scripts/build_knowledge_graph.py)
+# and the D1/D2 verification gates in the plan must pass (use --preflight-only, then the
+# timing probe) BEFORE running any arm.
+
+config_file: quant.config.nasdaq100_2010.yaml
+
+defaults:
+  generations: 20
+  # 8 is a HARD UPPER LIMIT, not a demand: with mechanism-groups-mode=max the run
+  # uses however many usable mechanism communities the knowledge graph actually
+  # forms (typically fewer). NOTE children/generation = groups x demes x
+  # children-per-deme, so per-run cost scales with the resolved group count —
+  # re-check the budget after the graph is built (all arms share one graph, so
+  # the count is identical across arms and the comparison stays fair).
+  mechanism-groups: 8
+  mechanism-groups-mode: max
+  demes-per-group: 3
+  # graph build (2026-07-28) resolved the FULL 8 usable groups -> per the plan
+  # (section C), children-per-deme is trimmed 4->3 (72 children/gen).
+  children-per-deme: 3
+  population: 16
+  seed-ideas-per-group: 6
+  progressive-reveal: true
+  reveal-every: 2
+  # 2026-07-29 decision: NO in-panel TEST tail — the only held-out frame is
+  # the 2-year forward reserve beyond the config end date.
+  test-frac: 0.0
+  retrieval: graphrag
+  # book survival: per-group front-1 Pareto archives survive (capped at 40 factors
+  # per group by crowding cull); publish-time deflation prunes the final book.
+  # greedy/elastic_net curation remain available as comparisons.
+  curation: archive
+  selection-deflation: "on"
+  archive-cap: 40
+  creative-frac: 0.1
+  # LightGBM, not sklearn gradient_boosting: measured 0.86s vs 122s per combined
+  # fit at run scale (370k rows) with the same nonlinear-interaction property.
+  marginal-model: lightgbm
+  # the book always STARTS from the 101 formulaic alphas: LOCO marginal value is
+  # measured against them + the evolving archive, and structural novelty is
+  # measured against them too. Rebuild with scripts/build_formulaic_prebook.py.
+  fixed-book: data/prebooks/formulaic_101.json
+  reference-book: data/prebooks/formulaic_101.json
+  n-tickers: 0
+  horizon: 6
+  # parallel LLM proposal calls (selection/admission stay sequential)
+  llm-workers: 8
+  max-cost-usd: 200
+
+# The GP and oneshot entrypoints accept a much smaller flag vocabulary than
+# run_factor_evolution.py, so each gets its own defaults section — the
+# orchestrator NEVER merges the evolution `defaults` into them. Known L0
+# asymmetries (documented in the plan): no knowledge graph -> 1 group of flat
+# islands, no progressive reveal, no 101-alpha fixed book, no archive cap.
+gp_defaults:
+  n-tickers: 0
+  horizon: 6
+  # NB the arms set generations explicitly — it is PER depth stage (x3 stages)
+  depth-schedule: "3,5,7"
+  islands: 3
+  population: 16
+  children-per-generation: 12
+  marginal-model: lightgbm
+  curation: archive
+  selection-deflation: "on"
+
+oneshot_defaults:
+  n-tickers: 0
+  horizon: 6
+  prediction-horizon-mode: fixed
+  dedup-scope: prerun
+
+providers:
+  opus5:   {model: "anthropic.claude-opus-5",   llm-provider: bedrock_converse}
+  sonnet5: {model: "anthropic.claude-sonnet-5", llm-provider: bedrock_converse}
+  fable5:  {model: "anthropic.claude-fable-5",  llm-provider: bedrock_converse}
+  sol:     {model: "gpt-5.6-sol"}
+  luna:    {model: "gpt-5.6-luna"}
+  muse:
+    model: "muse-spark-1.1"
+    env:
+      FACTOR_RESEARCH_LLM_BASE_URL: "${META_API_BASE_URL}"   # Meta Model API endpoint
+      OPENAI_API_KEY: "${META_API_KEY}"                       # Meta key via the OpenAI-compat client
+
+arms:
+  # ---- Ablation ladder on the workhorse (Claude Opus 5), seeds 0 & 1 -------
+  # L0: GP baseline (no LLM). L1: oneshot baseline (run separately if flags differ).
+  - {name: L0_gp_s0, entrypoint: gp, seed: 0, flags: {generations: 8}}
+  - {name: L0_gp_s1, entrypoint: gp, seed: 1, flags: {generations: 8}}
+  - {name: L1_oneshot_opus5_s0, entrypoint: oneshot, provider: opus5, seed: 0, flags: {}}
+  - {name: L1_oneshot_opus5_s1, entrypoint: oneshot, provider: opus5, seed: 1, flags: {}}
+  # L2: evolution, no grounding (creative/own-knowledge only)
+  - {name: L2_opus5_s0, provider: opus5, seed: 0, flags: {retrieval: none, mechanism-groups: 1, demes-per-group: 4, children-per-deme: 12}}
+  - {name: L2_opus5_s1, provider: opus5, seed: 1, flags: {retrieval: none, mechanism-groups: 1, demes-per-group: 4, children-per-deme: 12}}
+  # L3: + flat RAG (no graph, so 1 mechanism group)
+  - {name: L3_opus5_s0, provider: opus5, seed: 0, flags: {retrieval: rag, mechanism-groups: 1, demes-per-group: 4, children-per-deme: 12}}
+  - {name: L3_opus5_s1, provider: opus5, seed: 1, flags: {retrieval: rag, mechanism-groups: 1, demes-per-group: 4, children-per-deme: 12}}
+  # L4: + GraphRAG mechanism groups
+  - {name: L4_opus5_s0, provider: opus5, seed: 0, flags: {}}
+  - {name: L4_opus5_s1, provider: opus5, seed: 1, flags: {}}
+  # L5: + debate  <- THE FULL CONFIG (debate A/B = L4 vs L5)
+  - {name: L5_opus5_s0, provider: opus5, seed: 0, flags: {debate: "on"}}
+  - {name: L5_opus5_s1, provider: opus5, seed: 1, flags: {debate: "on"}}
+  # L6: SET-mode variant of L5
+  - {name: L6_opus5_s0, provider: opus5, seed: 0, flags: {debate: "on", evolution-unit: set, set-size: 3}}
+  - {name: L6_opus5_s1, provider: opus5, seed: 1, flags: {debate: "on", evolution-unit: set, set-size: 3}}
+  # L7: + experience memory (per-arm key so arms never cross-contaminate)
+  - {name: L7_opus5_s0, provider: opus5, seed: 0, flags: {debate: "on", memory: true, memory-key: L7_opus5}}
+  - {name: L7_opus5_s1, provider: opus5, seed: 1, flags: {debate: "on", memory: true, memory-key: L7_opus5}}
+
+  # ---- Model sweep at the full config (L5), seeds 0 & 1 --------------------
+  # (Opus 5's sweep entries are the L5_opus5_* rows above.)
+  - {name: L5_sol_s0,     provider: sol,     seed: 0, flags: {debate: "on"}}
+  - {name: L5_sol_s1,     provider: sol,     seed: 1, flags: {debate: "on"}}
+  - {name: L5_luna_s0,    provider: luna,    seed: 0, flags: {debate: "on"}}
+  - {name: L5_luna_s1,    provider: luna,    seed: 1, flags: {debate: "on"}}
+  - {name: L5_sonnet5_s0, provider: sonnet5, seed: 0, flags: {debate: "on"}}
+  - {name: L5_sonnet5_s1, provider: sonnet5, seed: 1, flags: {debate: "on"}}
+  - {name: L5_fable5_s0,  provider: fable5,  seed: 0, flags: {debate: "on", max-cost-usd: 300}}
+  - {name: L5_fable5_s1,  provider: fable5,  seed: 1, flags: {debate: "on", max-cost-usd: 300}}
+  - {name: L5_muse_s0,    provider: muse,    seed: 0, flags: {debate: "on"}}
+  - {name: L5_muse_s1,    provider: muse,    seed: 1, flags: {debate: "on"}}

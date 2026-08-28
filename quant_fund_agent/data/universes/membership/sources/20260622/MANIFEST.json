@@ -1,0 +1,21 @@
+{
+  "fetched_at": "2026-06-22T15:06:52+00:00",
+  "fja05680_commit": "b792557e915703398ef9a67e4b583a37c6ec80d5",
+  "files": {
+    "fja_components": {
+      "url": "https://raw.githubusercontent.com/fja05680/sp500/master/S%26P%20500%20Historical%20Components%20%26%20Changes%20(Updated).csv",
+      "bytes": 5513935,
+      "sha256": "bc9c2aaed27e70406a247cd3f75513e786b0f173c70c3e05c1e243bf25498787"
+    },
+    "fja_intervals": {
+      "url": "https://raw.githubusercontent.com/fja05680/sp500/master/sp500_ticker_start_end.csv",
+      "bytes": 27869,
+      "sha256": "1a6401bc7bdac3aed202de07356cc7f38f74656ad89098563c873e847509dbd3"
+    },
+    "wikipedia": {
+      "url": "https://en.wikipedia.org/wiki/List_of_S%26P_500_companies",
+      "bytes": 855208,
+      "sha256": "4f1b963614a8188b3aa986a2659bc36f442628ec1baa9c7c111f9e8364f31cd4"
+    }
+  }
+}
