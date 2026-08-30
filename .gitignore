@@ -32,3 +32,8 @@ ticker_data/
 # marker is tracked.
 quant_fund_agent/factors/researcher/*
 !quant_fund_agent/factors/researcher/__init__.py
+
+
+# Latex documents and materials for the paper
+*.tex
+paper/
