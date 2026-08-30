@@ -8,14 +8,18 @@ proposals, every evaluated candidate feeds a multiple-testing correction, and
 the final factor collections are judged on a walk-forward record no part of
 the search could adapt to.
 
-The framework accompanies the paper *"Literature-Grounded Language-Model
-Agents for Alpha Factor Research"* (arXiv preprint forthcoming) and the
-underlying Imperial College London MSc thesis. Its central empirical finding
-shapes the design: **the component that carries the performance is not the
-evolutionary loop but the grounding of ideas in a knowledge graph of the
-literature** — grounded ideation alone matches the full evolutionary system at
-a fraction of the cost, while an ungrounded state-of-the-art model produces
-factor collections indistinguishable from selected noise.
+The framework accompanies the paper *"Grounding Beats Search: An Ablation
+Study of Literature-Grounded Language-Model Agents for Alpha Factor
+Research"* (arXiv preprint forthcoming) and the underlying Imperial College
+London MSc thesis. The paper is the condensed version; the full thesis
+([`MasterThesisLucaWuerker(06059154).pdf`](<MasterThesisLucaWuerker(06059154).pdf>))
+carries the complete specification of the framework, the technical proofs,
+all agent prompt templates, and the extended analyses. The central empirical
+finding shapes the design: **the component that carries the performance is
+not the evolutionary loop but the grounding of ideas in a knowledge graph of
+the literature** — grounded ideation alone matches the full evolutionary
+system at a fraction of the cost, while an ungrounded state-of-the-art model
+produces alpha collections indistinguishable from selected noise.
 
 ## The research loop
 
