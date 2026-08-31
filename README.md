@@ -12,7 +12,7 @@ The framework accompanies the paper *"Grounding Beats Search: An Ablation
 Study of Literature-Grounded Language-Model Agents for Alpha Factor
 Research"* (arXiv preprint forthcoming) and the underlying Imperial College
 London MSc thesis. The paper is the condensed version; the full thesis
-([`MasterThesisLucaWuerker(06059154).pdf`](<MasterThesisLucaWuerker(06059154).pdf>))
+([`MasterThesisLucaWuerker.pdf`](MasterThesisLucaWuerker.pdf))
 carries the complete specification of the framework, the technical proofs,
 all agent prompt templates, and the extended analyses. The central empirical
 finding shapes the design: **the component that carries the performance is
